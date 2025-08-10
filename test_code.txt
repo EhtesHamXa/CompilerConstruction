@@ -1,0 +1,33 @@
+class Calculator
+{
+    private int result;
+    public int Add(int a, int b)
+    {
+        result = a + b;
+        return result;
+    }
+    
+    public void DisplayResult()
+    {
+        int temp = result;
+        string message = "Result is: ";
+        bool isValid = true;
+    }
+}
+
+void main()
+{
+    int x = 10;
+    int y = 20;
+    int sum = x + y;
+    
+    if (x < y)
+    {
+        string message = "x is less than y";
+    }
+    
+    while (x > 0)
+    {
+        x = x - 1;
+    }
+}

@@ -1,0 +1,130 @@
+type-declaration: class-declaration | struct-declaration | interface-declaration | enum-declaration | delegate-declaration
+Accessor:  public | protected |  private | NULL
+________________________________________
+Classes
+ClassDeclaration:   Accessor ClassModifier class Identifier ClassBase { ClassMemberDeclaration } SemiColon
+SemiColon: ; | NULL
+ClassModifier:  abstract | NULL
+ClassBase: : ClassType | : InterfaceTypeList | : ClassType , InterfaceTypeList | NULL
+InterfaceTypeList: InterfaceType InterfaceTypeList1
+InterfaceTypeList1: , InterfaceType InterfaceTypeList1 | NULL
+ClassMemberDeclaration: ConstantDeclaration | FieldDeclaration | MethodDeclaration | PropertyDeclaration | ConstructorDeclaration | StaticConstructorDeclaration | TypeDeclaration | NULL
+ConstantDeclaration:   Accessor ConstantModifier const Type ConstantDeclarator ConstantDeclarator1 ; ClassMemberDeclaration
+ConstantDeclarator1: , ConstantDeclarator ConstantDeclarator1 | NULL
+ConstantModifier: new | NULL
+FieldDeclaration:   Accessor FieldModifier Type VariableDeclarator VariableDeclarator1 ; ClassMemberDeclaration
+VariableDeclarator1: , VariableDeclarator VariableDeclarator1 | NULL
+FieldModifier:  static | NULL
+________________________________________
+Methods
+MethodDeclaration:   Accessor MethodModifier ReturnType MemberName ( FormalParameterList ) MethodBody ClassMemberDeclaration
+MethodModifier:  static | virtual | override | abstract  | NULL
+ReturnType: Type | void
+MemberName: InterfaceType1 Identifier
+InterfaceType1 : InterfaceType . | NULL
+MethodBody: Block | ;
+FormalParameterList: FixedParameters | NULL 
+FixedParameters: FixedParameter FixedParameters1
+FixedParameters1: , FixedParameter FixedParameters1 | NULL
+FixedParameter:   Type Identifier
+PropertyDeclaration:   Access PropertyModifier Type MemberName { AccessorDeclarations }
+AccessorDeclarations: GetAccessorDeclaration SetAccessorDeclaration
+PropertyModifier: static | virtual | override | abstract | NULL
+GetAccessorDeclaration:   get AccessorBody
+SetAccessorDeclaration:   set AccessorBody | NULL
+AccessorBody: Block | ;
+ConstructorDeclaration:   Accessor ConstructorDeclarator Block
+ConstructorDeclarator: Identifier ( FormalParameterList ) ConstructorInitializer
+ConstructorInitializer: : BaseThis ( [ArgumentList] ) | NULL
+BaseThis: base | this 
+StaticConstructorDeclaration:   static Identifier ( ) Block
+________________________________________
+Interfaces
+InterfaceDeclaration:   Accessor interface Identifier InterfaceBase { InterfaceMemberDeclaration } [ ; ]
+InterfaceBase: : InterfaceTypeList | NULL
+InterfaceMemberDeclaration: InterfaceMethodDeclaration | NULL 
+InterfaceMethodDeclaration:   New1 ReturnType Identifier ( FormalParameterList ) ; InterfaceMemberDeclaration
+New1: new | NULL
+________________________________________
+Types
+Type: DataType | ReferenceType
+DataType: byte | int | char | decimal | bool | string
+ReferenceType: ClassType | InterfaceType | ArrayType 
+ClassType: TypeName 
+InterfaceType: TypeName
+ArrayType: NonArrayType {[]}+
+NonArrayType: DataType
+VariableReference: Expression
+NamespaceOrTypeName: Identifier  Identifier1
+Identifier1:  . Identifier  Identifier1 | NULL
+NamespaceName: NamespaceOrTypeName
+TypeName: NamespaceOrTypeName
+Identifier : ID
+________________________________________
+Expressions
+ArgumentList: Argument Argument1
+Argument1 : ,Argument Argument1| NULL
+Argument: Expression | VariableReference
+PrimaryExpression: Literal | Identifier | ( Expression ) | Identifier( ArgumentList ) | PrimaryExpression . Identifier | PrimaryExpression [ Expression Expression1] | this | base . Identifier | base [ Expression Expression1] | PrimaryExpression [++ | --]+ | NewExpression
+NewExpression: ObjectCreationExpression | ArrayCreationExpression
+ObjectCreationExpression: new Type ( [ArgumentList] )
+ArrayCreationExpression: new NonArrayType [ Expression ]  [ArrayInitializer]  | new ArrayType ArrayInitializer
+ArrayInitializer: { {VariableInitializer ,} [VariableInitializer] }| NULL
+UnaryExpression: UnaryExpression1 PrimaryExpression 
+UnaryExpression1: - |  ! | NULL 
+MultiplicativeExpression: UnaryExpression  MultiplicativeOperator1 
+MultiplicativeExpression1: MultiplicativeOperator UnaryExpression | NULL
+MultiplicativeOperator: * | / | %
+AdditiveExpression: MultiplicativeExpression AdditiveExpression1
+AdditiveExpression1: AdditiveOperator MultiplicativeExpression | Null
+AdditiveOperator: + | -
+ShiftExpression: AdditiveExpression {ShiftOperator AdditiveExpression}
+ShiftExpression
+RelationalExpression: AdditiveExpression RelationalExpression1 
+RelationalExpression1: RelationalOperator Additive Expression RelationalExpression1 | NULL
+RelationalOperator: < | > | <= | >=
+
+EqualityExpression: RelationalExpression EqualityExpression1
+EqualityExpression1: EqualityOperator RelationalExpression EqualityExpression1 | NULL
+EqualityOperator: == | != 
+ConditionalAndExpression: EqualityExpression ConditionalAndExpression1 
+ConditionalAndExpression1: && EqualityExpression ConditionalAndExpression1 | NULL
+ConditionalOrExpression: ConditionalAndExpression ConditionalOrExpression1 
+ConditionalOrExpression1: || ConditionalAndExpression ConditionalOrExpression1 | NULL 
+Assignment: UnaryExpression AssignmentOperator Expression
+AssignmentOperator: = | += | -= | *= | /= | %=   
+Expression: ConditionalOrExpression [? Expression : Expression] | Assignment
+Expression1: ,Expression Expression1| NULL
+ConstantExpression: Expression
+BooleanExpression: ConditionalOrExpression
+________________________________________
+Statements
+Statement: LabeledStatement | DeclarationStatement | EmbeddedStatement
+Statement1: Statement Statement1 | Null
+EmbeddedStatement: Block | [StatementExpression] ; | SelectionStatement | IterationStatement | JumpStatement
+Block: {Statement1} 
+LabeledStatement: Identifier : Statement 
+DeclarationStatement: LocalVariableDeclaration ; | LocalConstantDeclaration ; 
+LocalVariableDeclaration: type VariableDeclarator VariableDeclarator1 
+VariableDeclarator: Identifier | Identifier = VariableInitializer
+VariableDeclarator1: ,VariableDeclarator VariableDeclarator1 | Null
+VariableInitializer: Expression | ArrayInitializer
+LocalConstantDeclaration: const type ConstantDeclarator  ConstantDeclarator1 
+ConstantDeclarator: Identifier = ConstantExpression 
+ConstantDeclarator1: ,ConstantDeclarator ConstantDeclarator1 | NULL
+StatementExpression: ObjectCreationExpression | Assignment | PrimaryExpression   
+
+IncrementDecrementExpression | IncrementDecrementExpression PrimaryExpression 
+IncrementDecrementExpression: ++|-- | NULL
+SelectionStatement: if ( BooleanExpression ) EmbeddedStatement ElseStatement | switch ( Expression ) { { SwitchSection } }
+ 
+ElseStatement: else EmbeddedStatement | NULL
+SwitchSection: SwitchLabel1 Statement1
+SwitchLabel: case ConstantExpression : | default :
+SwitchLabel1: SwitchLabel SwitchLabel1 | NULL
+IterationStatement: while ( BooleanExpression ) EmbeddedStatement | do EmbeddedStatement while ( BooleanExpression ) ; | for ( ForInitializer ; BooleanExpression1 ; ForIterator ) EmbeddedStatement | foreach ( Type Identifier in Expression ) EmbeddedStatement
+ForInitializer: LocalVariableDeclaration | StatementExpression StatementExpression1 | NULL
+StatementExpression1: ,StatementExpression StatementExpression1| NULL
+ForIterator: StatementExpression StatementExpression1 | NULL
+BooleanExpression1: BooleanExpression | NULL
+JumpStatement: break ; | continue ; | return Expression ; 
